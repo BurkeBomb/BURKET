@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Xander's Tarot Insight</title>
+  <meta name="theme-color" content="#031015" />
+  <style>
+    :root{
+      --bg0:#05070b;
+      --bg1:#060b12;
+      --card:#08131b;
+      --card2:#071019;
+      --text:#e9f4f6;
+      --muted:#a6c5cc;
+      --line:rgba(120, 220, 230, .18);
+      --teal:#19d3d3;
+      --teal2:#00a8b2;
+      --gold:#7ff0ff;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --soft: 0 12px 30px rgba(0,0,0,.45);
+      --radius: 22px;
+      --radius2: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 12% 10%, rgba(25,211,211,.14), transparent 55%),
+        radial-gradient(900px 520px at 84% 20%, rgba(0,168,178,.12), transparent 55%),
+        radial-gradient(900px 520px at 50% 105%, rgba(25,211,211,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 45%, #04070d);
+      overflow-x:hidden;
+    }
+
+    /* subtle metallic noise */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.09;
+      pointer-events:none;
+    }
+
+    .wrap{
+      width:min(1100px, 92vw);
+      margin:48px auto 80px;
+    }
+
+    .top{
+      position:relative;
+      padding:28px 26px;
+      border-radius:var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+        linear-gradient(135deg, rgba(25,211,211,.16), rgba(0,0,0,0) 55%),
+        rgba(8,19,27,.65);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .top:after{
+      content:"";
+      position:absolute; inset:-2px;
+      background:linear-gradient(120deg,
+        rgba(25,211,211,.0) 0%,
+        rgba(25,211,211,.25) 18%,
+        rgba(255,255,255,.06) 32%,
+        rgba(25,211,211,.08) 48%,
+        rgba(0,168,178,.18) 62%,
+        rgba(0,0,0,0) 78%);
+      opacity:.35;
+      transform:translateX(-35%);
+      filter:blur(18px);
+      pointer-events:none;
+    }
+
+    .kicker{
+      font-family:var(--mono);
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      font-size:12px;
+      color:rgba(233,244,246,.75);
+    }
+
+    h1{
+      margin:10px 0 8px;
+      font-size:clamp(28px, 4.2vw, 44px);
+      line-height:1.1;
+      letter-spacing:.02em;
+    }
+
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size:15.5px;
+      line-height:1.65;
+      max-width:72ch;
+    }
+
+    .badge-row{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top:18px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.25);
+      box-shadow:0 10px 24px rgba(0,0,0,.25);
+      font-size:13px;
+      color:rgba(233,244,246,.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space:nowrap;
+    }
+    .dot{
+      width:9px; height:9px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,255,255,.12) 35%, rgba(0,0,0,0) 62%),
+                  linear-gradient(180deg, var(--teal), var(--teal2));
+      box-shadow:0 0 0 3px rgba(25,211,211,.14), 0 0 18px rgba(25,211,211,.30);
+    }
+
+    .notice{
+      margin-top:18px;
+      padding:16px 16px 14px;
+      border-radius:var(--radius2);
+      background:linear-gradient(180deg, rgba(0,168,178,.10), rgba(0,0,0,.18));
+      border:1px solid rgba(25,211,211,.25);
+      box-shadow:var(--soft);
+    }
+
+    .notice h2{
+      margin:0 0 6px;
+      font-size:15px;
+      letter-spacing:.02em;
+    }
+    .notice p{
+      margin:8px 0 0;
+      color:rgba(233,244,246,.84);
+      line-height:1.65;
+      font-size:14px;
+    }
+
+    .grid{
+      margin-top:22px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1fr 1fr; gap:16px; }
+      .full{ grid-column: 1 / -1; }
+    }
+
+    .card{
+      position:relative;
+      padding:18px 18px 16px;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)),
+        rgba(8,19,27,.60);
+      box-shadow:0 14px 44px rgba(0,0,0,.48);
+      overflow:hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .card:before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:linear-gradient(135deg, rgba(25,211,211,.14), rgba(0,0,0,0) 52%);
+      opacity:.55;
+      pointer-events:none;
+    }
+
+    .card .head{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+      margin-bottom:10px;
+      position:relative;
+    }
+    .num{
+      font-family:var(--mono);
+      font-size:12px;
+      letter-spacing:.18em;
+      color:rgba(233,244,246,.62);
+      text-transform:uppercase;
+    }
+    .title{
+      margin:2px 0 0;
+      font-size:18px;
+      line-height:1.25;
+    }
+    .tag{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(25,211,211,.25);
+      background:rgba(0,0,0,.22);
+      color:rgba(233,244,246,.8);
+      white-space:nowrap;
+      box-shadow:0 10px 20px rgba(0,0,0,.25);
+    }
+
+    .card p, .card li{
+      color:rgba(233,244,246,.86);
+      line-height:1.7;
+      font-size:14.5px;
+    }
+    .card p{ margin:10px 0 0; position:relative; }
+    .card ul{ margin:10px 0 0 18px; padding:0; }
+    .card li{ margin:6px 0; }
+    .muted{ color:rgba(233,244,246,.72); }
+
+    .quote{
+      margin-top:14px;
+      padding:14px 14px 12px;
+      border-radius:16px;
+      border:1px solid rgba(25,211,211,.20);
+      background:rgba(0,0,0,.22);
+      color:rgba(233,244,246,.86);
+      font-size:14px;
+      line-height:1.65;
+    }
+
+    .footer{
+      margin-top:18px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      color:rgba(233,244,246,.62);
+      font-size:12.5px;
+    }
+    .pill{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.22);
+      box-shadow:0 12px 22px rgba(0,0,0,.28);
+      font-family:var(--mono);
+      letter-spacing:.04em;
+    }
+
+    .print{
+      appearance:none;
+      border:1px solid rgba(25,211,211,.28);
+      background:linear-gradient(180deg, rgba(25,211,211,.16), rgba(0,0,0,.18));
+      color:rgba(233,244,246,.90);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-family:var(--mono);
+      letter-spacing:.06em;
+    }
+    .print:hover{ filter:brightness(1.08); }
+    .print:active{ transform:translateY(1px); }
+
+    @media print{
+      body{ background:#fff; color:#000; }
+      body:before{ display:none; }
+      .wrap{ width:100%; margin:0; }
+      .top, .card{ box-shadow:none; backdrop-filter:none; }
+      .print{ display:none; }
+      .badge, .pill{ box-shadow:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="top">
+      <div class="kicker">Personal reflection • symbolic reading</div>
+      <h1>Xander’s Tarot Insight</h1>
+      <p class="subtitle">
+        A grounded, reflective interpretation of a tarot spread — read like a mirror, not a prophecy.
+        Shared with love and respect.
+      </p>
+
+      <div class="badge-row" aria-label="Key themes">
+        <span class="badge"><span class="dot" aria-hidden="true"></span>Stability → Identity</span>
+        <span class="badge"><span class="dot" aria-hidden="true"></span>Control → Inner authority</span>
+        <span class="badge"><span class="dot" aria-hidden="true"></span>Grief → Renewal</span>
+        <span class="badge"><span class="dot" aria-hidden="true"></span>Sacred risk → New chapter</span>
+      </div>
+
+      <div class="notice" role="note" aria-label="Faith & tarot note">
+        <h2>Important note (Faith, Christianity & Tarot)</h2>
+        <p>
+          This document treats tarot as <strong>symbolic reflection</strong> — a way to explore emotions, patterns, and choices.
+          It is <strong>not</strong> presented as magic, spiritual control, or “future-telling.”
+        </p>
+        <p>
+          For many Christians, wisdom practices are best held with discernment. If you’re reading this from a faith perspective,
+          you can treat it like a <strong>guided journal prompt</strong>: themes to pray through, questions to reflect on,
+          and language for what the heart is already feeling.
+        </p>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Tarot insights">
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">1 • Where you’re coming from</div>
+            <h3 class="title">King of Pentacles (upright)</h3>
+          </div>
+          <div class="tag">Grounded builder</div>
+        </div>
+        <p><strong>You’ve been the reliable one.</strong></p>
+        <p class="muted">This card says you’ve spent a big chunk of your life being:</p>
+        <ul>
+          <li>The provider, the one who holds everything together</li>
+          <li>Practical, responsible, the “adult in the room”</li>
+          <li>Focused on work, money, stability — maybe other people’s security more than your own</li>
+        </ul>
+        <p>
+          It can also show a time where your identity was tied to being useful — your value measured in what you earn, manage,
+          fix, or hold on behalf of others. There’s competence here, but also a sense of weight. <strong>You’ve been carrying a lot.</strong>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">2 • Where you are now</div>
+            <h3 class="title">The Emperor (reversed)</h3>
+          </div>
+          <div class="tag">Rebuild authority</div>
+        </div>
+        <p><strong>Right now, your relationship with control, power and structure is shaky.</strong></p>
+        <p class="muted">Reversed, The Emperor talks about:</p>
+        <ul>
+          <li>Feeling like your authority has been undermined or ignored</li>
+          <li>Chaos where there should’ve been order — work, home, or inner life feels disorganised</li>
+          <li>Either too much rigidity (self-criticism, harsh rules, pressure) <em>or</em> a collapse where old structures don’t work</li>
+        </ul>
+        <p>
+          It’s that feeling of: <em>“I used to know the rules of my life. Now they don’t fit, or I don’t want to play by them anymore.”</em>
+        </p>
+        <div class="quote">
+          <strong>Invitation:</strong> Rebuild your sense of authority — this time from the inside out. Not based on titles, roles,
+          or what other people expect, but on what actually feels right for you.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">3 • What’s coming next</div>
+            <h3 class="title">King of Wands (reversed)</h3>
+          </div>
+          <div class="tag">Fire with a fuse</div>
+        </div>
+        <p><strong>The next phase brings fire, but it’s a bit wild.</strong></p>
+        <p class="muted">This can show:</p>
+        <ul>
+          <li>Frustration, irritability, or anger bubbling under the surface</li>
+          <li>Feeling inspired but not sure where to aim it — starting things, not finishing, or burning out</li>
+          <li>A warning about impulsive choices, or a charismatic-but-unreliable influence nearby</li>
+        </ul>
+        <p>
+          As energy, it’s like your passion and leadership are there, but misfiring.
+        </p>
+        <div class="quote">
+          <strong>Message:</strong> Use your fire consciously. Don’t let resentment or restlessness drive the car.
+          Take time to decide what you actually want before you charge ahead.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">4 • What you should do</div>
+            <h3 class="title">Four of Pentacles</h3>
+          </div>
+          <div class="tag">Boundaries + balance</div>
+        </div>
+        <p><strong>This is your strategy card.</strong></p>
+        <p class="muted">On one level it says:</p>
+        <ul>
+          <li>Get clear on what is yours — your money, time, energy, emotional space</li>
+          <li>Tighten the boundaries. Not everyone gets full access to you anymore.</li>
+          <li>Be practical with resources; stabilise now rather than gamble</li>
+        </ul>
+        <p class="muted">On another level, it gently warns:</p>
+        <ul>
+          <li>Don’t clutch so hard at safety that you stop yourself from ever changing</li>
+          <li>You’re allowed to protect yourself, but not to imprison yourself</li>
+        </ul>
+        <div class="quote">
+          <strong>Bottom line:</strong> protect your core, but don’t calcify. Keep a little window open for life to move.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">5 • Surrounding energy / other people</div>
+            <h3 class="title">Five of Cups</h3>
+          </div>
+          <div class="tag">Grief in the room</div>
+        </div>
+        <p><strong>There is loss in the air.</strong></p>
+        <p class="muted">This can be:</p>
+        <ul>
+          <li>Recent grief, disappointment, or endings (relationship, work, identity, dreams)</li>
+          <li>People around you who are also hurting or stuck in their own pain</li>
+          <li>A general emotional climate of: <em>“I can’t believe this is how it turned out.”</em></li>
+        </ul>
+        <p>
+          The Five of Cups is powerful because it says: <strong>Yes, something real has been spilled. No, that’s not the end of your story.</strong>
+        </p>
+        <div class="quote">
+          There are still cups standing behind you — things that still love you back, parts of your life worth turning toward again.
+          But right now, the emotional body is still very aware of what’s gone.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="head">
+          <div>
+            <div class="num">6 • Hopes & fears</div>
+            <h3 class="title">Six of Cups</h3>
+          </div>
+          <div class="tag">Softness returns</div>
+        </div>
+        <p><strong>Inside you, there’s a tender longing.</strong></p>
+        <p class="muted">This card speaks of:</p>
+        <ul>
+          <li>Wanting something softer, safer — a love or environment where you don’t have to armour up</li>
+          <li>Nostalgia: missing how things “used to be,” or a version of you before everything got complicated</li>
+          <li>A fear of repeating old patterns, yet also a pull toward them because they feel familiar</li>
+        </ul>
+        <p class="muted">There’s an inner child here who wants:</p>
+        <ul>
+          <li>To be seen without earning it</li>
+          <li>To play, create, and experience affection that isn’t conditional</li>
+        </ul>
+        <div class="quote">
+          <strong>Hope:</strong> build a future that feels emotionally gentle without losing the wisdom you’ve earned.<br/>
+          <strong>Fear:</strong> stay stuck in the past — or never find that softness again.
+        </div>
+      </article>
+
+      <article class="card full">
+        <div class="head">
+          <div>
+            <div class="num">7 • Likely direction / outcome</div>
+            <h3 class="title">The Fool (upright)</h3>
+          </div>
+          <div class="tag">New chapter</div>
+        </div>
+        <p><strong>This is a big reset card.</strong></p>
+        <p class="muted">The Fool upright says:</p>
+        <ul>
+          <li>A new chapter is not just possible — it’s coming</li>
+          <li>A path opens where you’re not defined by what you used to be (provider, fixer, role-player)</li>
+          <li>New projects, new ways of loving, a different approach to life is on the table</li>
+        </ul>
+        <p>
+          But The Fool doesn’t come with a detailed blueprint. It asks for:
+        </p>
+        <ul>
+          <li>Trust in your instincts</li>
+          <li>Willingness to be a beginner again</li>
+          <li>Courage to walk away from scripts that no longer fit — even if you don’t yet know the ending</li>
+        </ul>
+        <div class="quote">
+          This isn’t reckless energy; it’s <strong>sacred risk</strong>. Once you’ve honoured the grief and rebuilt your inner authority,
+          you’re allowed to write a totally new story.
+        </div>
+      </article>
+
+      <article class="card full">
+        <div class="head">
+          <div>
+            <div class="num">Putting it all together</div>
+            <h3 class="title">Your story in this spread</h3>
+          </div>
+          <div class="tag">From obligation → authenticity</div>
+        </div>
+        <p>
+          You’ve spent years being solid, responsible, and grounded — often in ways that served others more than yourself
+          (<strong>King of Pentacles</strong>).
+        </p>
+        <p>
+          Right now, the old structures and identities are cracking (<strong>The Emperor reversed</strong>). The way you used to do control,
+          duty, and authority isn’t sustainable anymore. Part of you might feel lost; part of you might feel secretly relieved.
+        </p>
+        <p>
+          As you move forward, your fire wants out (<strong>King of Wands reversed</strong>). That could show up as anger, impatience,
+          or creative chaos. The cards are nudging you to channel it, not let it leak through self-sabotage or rash decisions.
+        </p>
+        <p class="muted"><strong>The practical step is:</strong></p>
+        <ul>
+          <li>Guard your resources, honour your limits (<strong>Four of Pentacles</strong>)</li>
+          <li>Let yourself grieve properly for what’s been lost (<strong>Five of Cups</strong>)</li>
+          <li>Listen to the soft, nostalgic part of you that wants a kinder life (<strong>Six of Cups</strong>)</li>
+        </ul>
+        <div class="quote">
+          If you do that, the energy opens into <strong>The Fool</strong>: a cleaner slate, where you move from obligation to authenticity.
+          Less <em>“what do they need me to be?”</em> and more <em>“who am I, actually, when I’m not carrying everyone else?”</em>
+        </div>
+      </article>
+    
+      <article class="card full">
+        <div class="head">
+          <div>
+            <div class="num">A few gentle invitations</div>
+            <h3 class="title">Turn this into an exciting little adventure</h3>
+          </div>
+          <div class="tag">Quest mode</div>
+        </div>
+        <p>
+          You don’t have to do all of this at once. Think of it like a small, brave quest — boots on, heart open,
+          one step at a time. Each invitation below matches the energy of the spread.
+        </p>
+
+        <div class="quote">
+          <strong>Adventure rule:</strong> no perfection. Just momentum. Tiny wins count.
+        </div>
+
+        <ul>
+          <li>
+            <strong>Rebuild your inner Emperor (craft your new map):</strong>
+            write down your rules <em>now</em> — what you will and won’t accept in work, love, and friendship.
+            Treat it like a personal code, not a prison.
+          </li>
+          <li>
+            <strong>Honour the grief (cross the river):</strong>
+            give yourself real space to cry, rage, journal, or talk it out.
+            Five of Cups wants the feelings <em>moved</em>, not hidden.
+          </li>
+          <li>
+            <strong>Check your fire (hold the reins):</strong>
+            when that King of Wands‑reversed surge hits (irritation, “stuff this, I’m out”),
+            pause and ask: <em>“What do I actually want here?”</em> Then act from clarity, not the spike.
+          </li>
+          <li>
+            <strong>Feed your inner child (find the secret treasure):</strong>
+            do something small and sweet that teenage/young‑you would’ve adored — a song, a place, a silly treat,
+            a creative project. Six of Cups loves joy that asks nothing back.
+          </li>
+          <li>
+            <strong>Say yes to the new path, slowly (one Fool‑step):</strong>
+            you don’t have to leap off a cliff tomorrow. Start with one brave conversation, one new habit,
+            one door you open that’s just for you.
+          </li>
+        </ul>
+
+        <div class="quote">
+          <strong>If you want a simple “daily quest”:</strong> pick <em>one</em> bullet above each day and do it for 10 minutes.
+          Consistency is the spell here — the good kind: discipline, not superstition.
+        </div>
+      </article>
+
+    
+      <article class="card full">
+        <div class="head">
+          <div>
+            <div class="num">Short‑Term Path</div>
+            <h3 class="title">Your next few steps (simple, real, doable)</h3>
+          </div>
+          <div class="tag">Roadmap</div>
+        </div>
+
+        <ul>
+          <li><strong>I’m rewriting my own rules:</strong> how I treat myself, what I allow, and where I choose peace instead of proving a point.</li>
+          <li><strong>I’m setting one clear boundary in real life:</strong> time, money, or emotional load — and practising saying <em>no</em> without guilt.</li>
+          <li><strong>I’m giving my grief a small, safe ritual:</strong> so it can move instead of swallowing everything.</li>
+          <li><strong>I’m feeding my inner child again:</strong> with small, joyful things that are just for me.</li>
+          <li><strong>I’m taking one “Fool step” into a new chapter:</strong> a small, brave move in work, home, creativity, friends, or love — a bit scary, but very alive.</li>
+        </ul>
+      </article>
+
+      <article class="card full">
+        <div class="head">
+          <div>
+            <div class="num">Core Message</div>
+            <h3 class="title">The line to remember</h3>
+          </div>
+          <div class="tag">North star</div>
+        </div>
+
+        <div class="quote" style="font-size:15px">
+          <strong>I’m not broken; I’m in prototype mode.</strong><br/><br/>
+          My strength and competence are real. The old structures are too small. My heart is sore but still soft.
+          And this season is about building a life that actually fits my soul.
+        </div>
+      </article>
+
+    </section>
+
+    <div class="footer">
+      <span class="pill">BLACK × TEAL • metallic glass</span>
+      <button class="print" onclick="window.print()">PRINT / SAVE AS PDF</button>
+    </div>
+  </main>
+</body>
+</html>
